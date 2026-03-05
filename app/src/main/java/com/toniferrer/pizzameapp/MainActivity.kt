@@ -1,0 +1,195 @@
+package com.toniferrer.pizzameapp
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import com.toniferrer.pizzameapp.ui.theme.PizzaMeAppTheme
+import kotlin.math.roundToInt
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            PizzaMeAppTheme {
+                var pasoState by remember { mutableIntStateOf(1)}
+                var nombreState by remember { mutableStateOf("") }
+                var cantidadState by remember { mutableFloatStateOf(0f) }
+                var tipoState by remember { mutableStateOf("Margarita") }
+                
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    when (pasoState){
+                     1 ->
+                        NombreClient(
+                            nombre = nombreState,
+                            modifier = Modifier.padding(innerPadding),
+                            onNext = {pasoState++},
+                            nombreChange = { nombreState = it}
+                        )
+                     2 ->
+                        CantidadPizzes(
+                            cantidad = cantidadState,
+                            modifier = Modifier.padding(innerPadding),
+                            onNext = {pasoState++},
+                            cantidadChange = { cantidadState = it }
+                        )
+                     3 ->
+                         TiposPizza(
+                             tipo = tipoState,
+                             modifier = Modifier.padding(innerPadding),
+                             onNext = {pasoState++},
+                             tipoChange = { tipoState = it}
+                         )
+                     4 ->
+                        Resumen(
+                            nombre = nombreState,
+                            cantidad = cantidadState,
+                            tipo = tipoState,
+                            modifier = Modifier.padding(innerPadding),
+                            onNext = {pasoState = 1}
+                        )
+                    }
+                    }
+                }
+            }
+        }
+    }
+
+@Composable
+fun NombreClient(
+    nombre: String,
+    nombreChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onNext: () -> Unit)
+{
+
+    Column {
+        Text(
+            text = "Bienvenido vamos a empezar con tu pedido",
+            modifier = modifier
+        )
+        TextField(
+            value = nombre,
+            onValueChange = nombreChange,
+            label = { Text("Nombre del cliente") },
+            placeholder = { Text("Ej. Juan") },
+            singleLine = true,
+        )
+        Button(onClick = { if(!nombre.isEmpty()){onNext() } }) {
+            Text("Siguiente")
+        }
+    }
+}
+
+@Composable
+fun CantidadPizzes(
+    cantidad: Float,
+    cantidadChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    onNext: () -> Unit)
+{
+    Column {
+        Text(
+            text = "Cantidad de pizzas",
+            textAlign = TextAlign.Center,
+            modifier = modifier
+        )
+        Text(
+            text = "${cantidad.toInt()} pizzas",
+            textAlign = TextAlign.Center,
+            modifier = modifier
+        )
+        Slider(
+            value = cantidad as Float,
+            onValueChange = cantidadChange,
+            valueRange = 0f..10f,
+            steps = 8,
+            enabled = true,
+            colors = SliderDefaults.colors()
+        )
+        Button(onClick = { if(cantidad>0){onNext()} }) {
+            Text("Siguiente")
+        }
+    }
+}
+
+@Composable
+fun TiposPizza(
+    tipo: String,
+    tipoChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onNext: () -> Unit)
+{
+    val tipoList = listOf("Margarita", "4 quesos", "Vegetal", "Barbacoa")
+    Column {
+        Text(
+            text = "Selecciona el tipo de pizza",
+            modifier = modifier
+        )
+        tipoList.forEach { tipos ->
+            Row {
+                RadioButton(
+                    selected = (tipo == tipos),
+                    onClick = {tipoChange(tipos)},
+                )
+                Text(
+                    text = tipos
+                )
+            }
+        }
+        Button(onClick = { if(!tipo.isEmpty()){onNext()} }) {
+            Text("Siguiente")
+        }
+    }
+}
+
+@Composable
+fun Resumen(
+    nombre: String,
+    cantidad: Number,
+    tipo: String,
+    modifier: Modifier = Modifier,
+    onNext: () -> Unit)
+{
+    Column {
+        Text(
+            text = "Resumen del pedido: ",
+            modifier = modifier
+        )
+        Text(
+            text = "Nombre: $nombre",
+            modifier = modifier
+        )
+        Text(
+            text = "Cantidad: ${cantidad.toInt()}",
+            modifier = modifier
+        )
+        Text(
+            text = "Tipo: $tipo",
+            modifier = modifier
+        )
+        Button(onClick = { onNext() }) {
+            Text("Reinciar")
+        }
+    }
+}
