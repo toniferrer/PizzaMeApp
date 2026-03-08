@@ -2,11 +2,13 @@ package com.toniferrer.pizzameapp
 
 import android.os.Bundle
 import android.util.Log
+import android.widget.Space
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,7 +31,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.toniferrer.pizzameapp.ui.theme.PizzaMeAppTheme
+import kotlin.inc
 
 private const val TAG = "MainActivity"
 class MainActivity : ComponentActivity() {
@@ -135,10 +139,6 @@ fun NombreClient(
     modifier: Modifier = Modifier,
     onNext: () -> Unit)
 {
-    var contadorNormal = 0
-    var contadorRemember by remember { mutableStateOf(0) }
-    var contadorSaveable by rememberSaveable { mutableStateOf(0) }
-
     Column {
         Text(
             text = "Bienvenido vamos a empezar con tu pedido",
@@ -252,9 +252,21 @@ fun Resumen(
 
 @Composable
 fun LifecycleLogPanel(viewModel: LifecycleViewModel) {
-    Column{
-        Text(text = "Historial Ciclo de Vida")
+    var contadorNormal = 0
+    var contadorRemember by remember { mutableStateOf(0) }
+    var contadorSaveable by rememberSaveable { mutableStateOf(0) }
 
+    Column{
+        Text("$contadorNormal , $contadorRemember i $contadorSaveable")
+        Button(onClick = {
+            contadorNormal++
+            contadorRemember++
+            contadorSaveable++
+        }){
+            Text("Añadir pizzas")
+        }
+
+        Text(text = "Historial Ciclo de Vida")
         Button(
             onClick = { viewModel.clearEvents() }
         ) {
